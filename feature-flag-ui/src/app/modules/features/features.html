@@ -1,0 +1,67 @@
+<div class="section">
+    <mat-card>
+        <mat-card-title>Add Feature</mat-card-title>
+        <mat-card-content>
+            <form (ngSubmit)="createFeature()" class="form-column">
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Feature Key</mat-label>
+                    <input matInput [(ngModel)]="newFeature.featureKey" name="name" />
+                </mat-form-field>
+            
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Description</mat-label>
+                    <input matInput [(ngModel)]="newFeature.description" name="description" />
+                </mat-form-field>
+            
+                <!-- Enabled Toggle -->
+                <mat-slide-toggle name="enabled" [(ngModel)]="newFeature.defaultState">
+                    Deafault State: {{ newFeature.defaultState ? 'ON' : 'OFF' }}
+                </mat-slide-toggle>
+            
+                <div class="actions">
+                    <button mat-raised-button color="primary" type="submit" [disabled]="!newFeature.featureKey">
+                        Save Feature
+                    </button>
+                </div>
+            </form>
+        </mat-card-content>
+    </mat-card>
+</div>
+
+<div class="section">
+    <mat-card>
+        <mat-card-title>Existing Features</mat-card-title>
+
+        <table mat-table [dataSource]="features()" class="mat-elevation-z1">
+
+            <!-- Feature Name -->
+            <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef> Feature </th>
+                <td mat-cell *matCellDef="let feature">
+                    {{ feature.featureKey }}
+                </td>
+            </ng-container>
+
+            <!-- Description -->
+            <ng-container matColumnDef="description">
+                <th mat-header-cell *matHeaderCellDef> Description </th>
+                <td mat-cell *matCellDef="let feature">
+                    {{ feature.description || '-' }}
+                </td>
+            </ng-container>
+
+            <!-- Status -->
+            <ng-container matColumnDef="enabled">
+                <th mat-header-cell *matHeaderCellDef> Default State </th>
+                <td mat-cell *matCellDef="let feature">
+                    <span [style.color]="feature.defaultState ? 'green' : 'red'">
+                        {{ feature.defaultState ? 'ON' : 'OFF' }}
+                    </span>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+    </mat-card>
+</div>

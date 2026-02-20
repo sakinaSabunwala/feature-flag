@@ -1,0 +1,67 @@
+<mat-card class="page-card">
+    <mat-card-title>Set Feature Availability</mat-card-title>
+
+    <mat-card-content>
+        <div class="form">
+
+            <!-- Feature Dropdown -->
+            <mat-form-field appearance="outline">
+                <mat-label>Feature</mat-label>
+                <mat-select name="featureKey" [(ngModel)]="availability.featureKey">
+            
+                    <mat-option *ngFor="let feature of features" [value]="feature.featureKey">
+                        {{ feature.featureKey }}
+                    </mat-option>
+            
+                </mat-select>
+            </mat-form-field>
+
+            <!-- Applies To -->
+            <mat-form-field appearance="outline">
+                <mat-label>Applies To</mat-label>
+                <mat-select name="appliesToType" [(ngModel)]="availability.appliesToType"
+                    (selectionChange)="availability.appliesToId = ''">
+                    <mat-option value="USER">User</mat-option>
+                    <mat-option value="GROUP">Group</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <!-- User / Group Dropdown -->
+            <mat-form-field appearance="outline">
+                <mat-label>
+                    {{ availability.appliesToType === 'USER' ? 'User' : 'Group' }}
+                </mat-label>
+
+                <mat-select name="appliesToId" [(ngModel)]="availability.appliesToId">
+
+                    <!-- User options -->
+                    <ng-container *ngIf="availability.appliesToType === 'USER'">
+                        <mat-option *ngFor="let user of users" [value]="user.id">
+                            {{ user.name }} ({{ user.id }})
+                        </mat-option>
+                    </ng-container>
+
+                    <!-- Group options -->
+                    <ng-container *ngIf="availability.appliesToType === 'GROUP'">
+                        <mat-option *ngFor="let group of groups" [value]="group.id">
+                            {{ group.name }} ({{ group.id }})
+                        </mat-option>
+                    </ng-container>
+
+                </mat-select>
+            </mat-form-field>
+
+            <!-- Enabled Toggle -->
+            <mat-slide-toggle name="enabled" [(ngModel)]="availability.enabled">
+                Enabled
+            </mat-slide-toggle>
+
+        </div>
+    </mat-card-content>
+
+    <mat-card-actions>
+        <button mat-raised-button color="primary" (click)="saveAvailability()">
+            Save
+        </button>
+    </mat-card-actions>
+</mat-card>

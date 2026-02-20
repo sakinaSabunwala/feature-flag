@@ -1,0 +1,56 @@
+<mat-card class="page-card">
+    <mat-card-title>Check Feature Access</mat-card-title>
+
+    <mat-card-content>
+        <div class="form">
+
+            <!-- Feature -->
+            <mat-form-field appearance="outline">
+                <mat-label>Feature</mat-label>
+                <mat-select [(ngModel)]="request.featureKey" name="featureKey">
+                    <mat-option *ngFor="let f of features" [value]="f.featureKey">
+                        {{ f.featureKey }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <!-- User -->
+            <mat-form-field appearance="outline">
+                <mat-label>User</mat-label>
+                <mat-select [(ngModel)]="request.userId" name="userId">
+                    <mat-option value="">None</mat-option>
+                    <mat-option *ngFor="let u of users" [value]="u.id">
+                        {{ u.name }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <!-- Group -->
+            <mat-form-field appearance="outline">
+                <mat-label>Group</mat-label>
+                <mat-select [(ngModel)]="request.groupId" name="groupId">
+                    <mat-option value="">None</mat-option>
+                    <mat-option *ngFor="let g of groups" [value]="g.id">
+                        {{ g.name }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+
+        </div>
+
+        @if (result() !== null) {
+        <div class="result">
+            Feature Enabled:
+            <strong [class.enabled]="result()" [class.disabled]="!result()">
+                {{ result() ? 'YES' : 'NO' }}
+            </strong>
+        </div>
+        }
+    </mat-card-content>
+
+    <mat-card-actions>
+        <button mat-raised-button color="primary" (click)="checkAccess()" [disabled]="!request.featureKey">
+            Check Access
+        </button>
+    </mat-card-actions>
+</mat-card>

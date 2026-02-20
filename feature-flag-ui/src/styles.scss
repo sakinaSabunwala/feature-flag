@@ -1,0 +1,44 @@
+/* Page container */
+.app-container {
+    padding: 32px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* Space between cards */
+.section {
+    margin-bottom: 32px;
+}
+
+/* Button alignment */
+.actions {
+    margin-top: 24px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Table spacing */
+table {
+    width: 100%;
+}
+.spacer {
+    flex: 1 1 auto;
+}
+
+.snackbar-success {
+    background: #2e7d32;
+    color: white;
+}
+
+.snackbar-error {
+    background: #c62828;
+    color: white;
+}
+
+.global-spinner {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+}

@@ -1,0 +1,16 @@
+<mat-toolbar color="primary">
+  <span>Feature Flag System</span>
+  <span class="spacer"></span>
+
+  <button mat-button routerLink="/features">Features List</button>
+  <button mat-button routerLink="/availability">Feature Availability</button>
+  <button mat-button routerLink="/access-check">Feature Check Access</button>
+</mat-toolbar>
+
+<div class="app-container">
+  <router-outlet></router-outlet>
+</div>
+
+@if (loading()) {
+  <mat-progress-spinner></mat-progress-spinner>
+}
