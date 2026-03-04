@@ -1,13 +1,21 @@
 package com.featureflag.feature_flag_service.service;
 
 import com.featureflag.feature_flag_service.dto.CreateFeatureDTO;
+import com.featureflag.feature_flag_service.dto.UpdateFeatureDTO;
 import com.featureflag.feature_flag_service.exception.DuplicateFeatureException;
 import com.featureflag.feature_flag_service.model.Features;
+import com.featureflag.feature_flag_service.repository.FeatureAvailabiltyRepository;
 import com.featureflag.feature_flag_service.repository.FeatureRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,13 +27,16 @@ import static org.mockito.Mockito.*;
 class FeatureServiceTest {
 
     private FeatureRepository featureRepository;
+    private FeatureAvailabiltyRepository featureAvailabiltyRepository;
     private FeatureService featureService;
 
     @BeforeEach
     void setUp() {
         featureRepository = Mockito.mock(FeatureRepository.class);
+        featureAvailabiltyRepository = Mockito.mock(FeatureAvailabiltyRepository.class);
         featureService = new FeatureService();
         featureService.featureRepository = featureRepository;
+        featureService.featureAvailabiltyRepository = featureAvailabiltyRepository;
     }
 
     @Test
@@ -90,6 +101,89 @@ class FeatureServiceTest {
         assertEquals(2, result.size());
         assertEquals("f1", result.get(0).getFeatureKey());
         assertEquals("f2", result.get(1).getFeatureKey());
+    }
+
+    @Test
+    void getAllFeaturesByPageSize_usesRepositoryWithCorrectPageable() {
+        Features f1 = new Features();
+        f1.setFeatureKey("f1");
+        Page<Features> page = new PageImpl<>(List.of(f1));
+
+        when(featureRepository.findAll(any(Pageable.class))).thenReturn(page);
+
+        Page<Features> result = featureService.getAllFeaturesByPageSize(1, 5);
+
+        assertSame(page, result);
+
+        ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
+        verify(featureRepository).findAll(pageableCaptor.capture());
+        Pageable usedPageable = pageableCaptor.getValue();
+
+        assertEquals(1, usedPageable.getPageNumber());
+        assertEquals(5, usedPageable.getPageSize());
+        assertEquals(Sort.by("featureKey"), usedPageable.getSort());
+    }
+
+    @Test
+    void updateFeature_updatesExistingFeature() throws Exception {
+        Features existing = new Features();
+        existing.setFeatureKey("feature-1");
+        existing.setDefaultState(false);
+        existing.setDescription("old");
+
+        when(featureRepository.findByFeatureKey("feature-1"))
+                .thenReturn(Optional.of(existing));
+        when(featureRepository.save(any(Features.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        UpdateFeatureDTO dto = new UpdateFeatureDTO();
+        dto.setDescription("new");
+        dto.setDefaultState(true);
+
+        Features result = featureService.updateFeature("feature-1", dto);
+
+        assertSame(existing, result);
+        assertEquals("new", result.getDescription());
+        assertTrue(result.getDefaultState());
+    }
+
+    @Test
+    void updateFeature_throwsException_whenFeatureNotFound() {
+        when(featureRepository.findByFeatureKey("missing"))
+                .thenReturn(Optional.empty());
+
+        UpdateFeatureDTO dto = new UpdateFeatureDTO();
+        dto.setDescription("desc");
+        dto.setDefaultState(true);
+
+        assertThrows(Exception.class,
+                () -> featureService.updateFeature("missing", dto));
+    }
+
+    @Test
+    void deleteFeature_deletesFeatureAndAvailability() {
+        Features existing = new Features();
+        existing.setFeatureKey("feature-1");
+
+        when(featureRepository.findByFeatureKey("feature-1"))
+                .thenReturn(Optional.of(existing));
+
+        featureService.deleteFeature("feature-1");
+
+        verify(featureAvailabiltyRepository).deleteByFeatureKey("feature-1");
+        verify(featureRepository).delete(existing);
+    }
+
+    @Test
+    void deleteFeature_throwsRuntimeException_whenFeatureNotFound() {
+        when(featureRepository.findByFeatureKey("missing"))
+                .thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class,
+                () -> featureService.deleteFeature("missing"));
+
+        verify(featureAvailabiltyRepository, never()).deleteByFeatureKey(any());
+        verify(featureRepository, never()).delete(any());
     }
 }
 

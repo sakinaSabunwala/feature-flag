@@ -16,6 +16,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class FeatureAccessServiceTest {
@@ -62,11 +64,11 @@ class FeatureAccessServiceTest {
         FeatureAvailability userAvailability = new FeatureAvailability();
         userAvailability.setFeatureKey("f1");
         userAvailability.setAppliesToType(AppliesToType.USER);
-        userAvailability.setAppliesToId("g1"); // service uses groupId argument here
+        userAvailability.setAppliesToId("u1");
         userAvailability.setEnabled(true);
 
         when(featureAvailabiltyRepository.findByFeatureKeyAndAppliesToTypeAndAppliesToId(
-                eq("f1"), eq(AppliesToType.USER), eq("g1")))
+                eq("f1"), eq(AppliesToType.USER), eq("u1")))
                 .thenReturn(Optional.of(userAvailability));
 
         FeatureAccessRequest request = buildRequest("f1", "u1", "g1");
@@ -114,20 +116,17 @@ class FeatureAccessServiceTest {
         when(featureRepository.findByFeatureKey("f3"))
                 .thenReturn(Optional.of(feature));
 
-        // no specific availability
-        when(featureAvailabiltyRepository.findByFeatureKeyAndAppliesToTypeAndAppliesToId(
-                eq("f3"), any(), any()))
-                .thenReturn(Optional.empty());
-
         FeatureAccessRequest request = buildRequest("f3", "", "");
 
         boolean result = featureAccessService.hasAccess(request);
 
         assertTrue(result);
+        verify(featureAvailabiltyRepository, never())
+                .findByFeatureKeyAndAppliesToTypeAndAppliesToId(any(), any(), any());
     }
 
     @Test
-    void hasAccess_returnsFalse_whenNoAvailabilityAndIdsNotEmpty() {
+    void hasAccess_returnsDefaultState_whenNoAvailabilityAndIdsNotEmpty() {
         Features feature = new Features();
         feature.setFeatureKey("f4");
         feature.setDefaultState(true);
@@ -142,7 +141,87 @@ class FeatureAccessServiceTest {
 
         boolean result = featureAccessService.hasAccess(request);
 
+        assertTrue(result);
+    }
+
+    @Test
+    void hasAccess_userAvailabilityTakesPrecedenceOverGroupAvailability() {
+        Features feature = new Features();
+        feature.setFeatureKey("f5");
+        feature.setDefaultState(true);
+        when(featureRepository.findByFeatureKey("f5"))
+                .thenReturn(Optional.of(feature));
+
+        FeatureAvailability userAvailability = new FeatureAvailability();
+        userAvailability.setFeatureKey("f5");
+        userAvailability.setAppliesToType(AppliesToType.USER);
+        userAvailability.setAppliesToId("u1");
+        userAvailability.setEnabled(false);
+
+        FeatureAvailability groupAvailability = new FeatureAvailability();
+        groupAvailability.setFeatureKey("f5");
+        groupAvailability.setAppliesToType(AppliesToType.GROUP);
+        groupAvailability.setAppliesToId("g1");
+        groupAvailability.setEnabled(true);
+
+        when(featureAvailabiltyRepository.findByFeatureKeyAndAppliesToTypeAndAppliesToId(
+                eq("f5"), eq(AppliesToType.USER), eq("u1")))
+                .thenReturn(Optional.of(userAvailability));
+
+        // Even if group has an entry, user should win
+        when(featureAvailabiltyRepository.findByFeatureKeyAndAppliesToTypeAndAppliesToId(
+                eq("f5"), eq(AppliesToType.GROUP), eq("g1")))
+                .thenReturn(Optional.of(groupAvailability));
+
+        FeatureAccessRequest request = buildRequest("f5", "u1", "g1");
+
+        boolean result = featureAccessService.hasAccess(request);
+
         assertFalse(result);
+    }
+
+    @Test
+    void hasAccess_usesGroupAvailability_whenUserIdIsBlank() {
+        Features feature = new Features();
+        feature.setFeatureKey("f6");
+        feature.setDefaultState(false);
+        when(featureRepository.findByFeatureKey("f6"))
+                .thenReturn(Optional.of(feature));
+
+        FeatureAvailability groupAvailability = new FeatureAvailability();
+        groupAvailability.setFeatureKey("f6");
+        groupAvailability.setAppliesToType(AppliesToType.GROUP);
+        groupAvailability.setAppliesToId("g1");
+        groupAvailability.setEnabled(true);
+
+        when(featureAvailabiltyRepository.findByFeatureKeyAndAppliesToTypeAndAppliesToId(
+                eq("f6"), eq(AppliesToType.GROUP), eq("g1")))
+                .thenReturn(Optional.of(groupAvailability));
+
+        FeatureAccessRequest request = buildRequest("f6", "   ", "g1");
+
+        boolean result = featureAccessService.hasAccess(request);
+
+        assertTrue(result);
+        verify(featureAvailabiltyRepository, never())
+                .findByFeatureKeyAndAppliesToTypeAndAppliesToId(eq("f6"), eq(AppliesToType.USER), any());
+    }
+
+    @Test
+    void hasAccess_returnsDefaultState_whenIdsAreNull() {
+        Features feature = new Features();
+        feature.setFeatureKey("f7");
+        feature.setDefaultState(true);
+        when(featureRepository.findByFeatureKey("f7"))
+                .thenReturn(Optional.of(feature));
+
+        FeatureAccessRequest request = buildRequest("f7", null, null);
+
+        boolean result = featureAccessService.hasAccess(request);
+
+        assertTrue(result);
+        verify(featureAvailabiltyRepository, never())
+                .findByFeatureKeyAndAppliesToTypeAndAppliesToId(any(), any(), any());
     }
 }
 

@@ -14,4 +14,6 @@ public interface FeatureAvailabiltyRepository extends JpaRepository<FeatureAvail
             AppliesToType appliesToType,
             String appliesToId
     );
+
+    void deleteByFeatureKey(String featureKey);
 }

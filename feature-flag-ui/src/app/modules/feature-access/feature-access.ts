@@ -9,22 +9,22 @@ import { FeatureDto } from '../../models/FeatureModel';
 
 @Component({
   selector: 'app-feature-access',
-  imports: [COMMON_IMPORTS,MATERIAL_FORM_IMPORTS,MATERIAL_LAYOUT_IMPORTS],
+  imports: [COMMON_IMPORTS, MATERIAL_FORM_IMPORTS, MATERIAL_LAYOUT_IMPORTS],
   templateUrl: './feature-access.html',
   styleUrl: './feature-access.scss',
 })
-export class FeatureAccess implements OnInit{
-
+export class FeatureAccess implements OnInit {
   request = {
     featureKey: '',
     userId: '',
-    groupId: ''
+    groupId: '',
   };
 
   users: User[] = [];
   groups: Group[] = [];
-  features:FeatureDto [] = [];
-
+  features: FeatureDto[] = [];
+  page = 0;
+  pageSize = 10;
 
   result = signal<boolean | null>(null);
 
@@ -35,16 +35,14 @@ export class FeatureAccess implements OnInit{
   }
 
   loadInitialData() {
-    this.featureService.getFeatures()
-      .subscribe(res => this.features = res);
-
-    this.featureService.getUsers().subscribe(users => this.users = users);
-    this.featureService.getGroups().subscribe(groups => this.groups = groups);
+    this.featureService.getAllFeatures().subscribe((res) => (this.features = res));
+    this.featureService.getUsers().subscribe((users) => (this.users = users));
+    this.featureService.getGroups().subscribe((groups) => (this.groups = groups));
   }
 
   checkAccess() {
-    this.featureService.checkAccess(this.request)
+    this.featureService
+      .checkAccess(this.request)
       .subscribe((res: any) => this.result.set(res.enabled));
   }
-
 }

@@ -8,6 +8,7 @@ import com.featureflag.feature_flag_service.repository.FeatureAvailabiltyReposit
 import com.featureflag.feature_flag_service.repository.FeatureRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.Optional;
 
@@ -29,30 +30,36 @@ public class FeatureAccessService {
                                 "Feature not found: " + request.getFeatureKey()
                         )
                 );
-        if (request.getUserId() != null) {
-            Optional<FeatureAvailability> userAccess = featureAvailabiltyRepository.findByFeatureKeyAndAppliesToTypeAndAppliesToId(
-                    request.getFeatureKey(), AppliesToType.USER, request.getGroupId()
-            );
+        boolean hasUser = StringUtils.hasText(request.getUserId());
+        boolean hasGroup = StringUtils.hasText(request.getGroupId());
 
+        if (hasUser) {
+            Optional<FeatureAvailability> userAccess =
+                    featureAvailabiltyRepository.findByFeatureKeyAndAppliesToTypeAndAppliesToId(
+                            request.getFeatureKey(),
+                            AppliesToType.USER,
+                            request.getUserId()
+                    );
             if (userAccess.isPresent()) {
                 return userAccess.get().isEnabled();
             }
         }
 
-        if (request.getGroupId() != null) {
-            Optional<FeatureAvailability> groupAccess = featureAvailabiltyRepository.findByFeatureKeyAndAppliesToTypeAndAppliesToId(
-                    request.getFeatureKey(), AppliesToType.GROUP, request.getGroupId()
-            );
+        if (hasGroup) {
+            Optional<FeatureAvailability> groupAccess =
+                    featureAvailabiltyRepository.findByFeatureKeyAndAppliesToTypeAndAppliesToId(
+                            request.getFeatureKey(),
+                            AppliesToType.GROUP,
+                            request.getGroupId()
+                    );
 
             if (groupAccess.isPresent()) {
                 return groupAccess.get().isEnabled();
             }
         }
 
-        if (request.getGroupId() != null && request.getUserId() != null && request.getUserId().isEmpty() && request.getGroupId().isEmpty()) {
-            return feature.getDefaultState();
-        }
+        if(!hasUser && !hasGroup) return feature.getDefaultState();
 
         return false;
     }
-    }
+}

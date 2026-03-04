@@ -12,29 +12,36 @@ import { FeatureDto } from '../../models/FeatureModel';
 
 @Component({
   selector: 'app-feature-availability',
-  imports: [COMMON_IMPORTS,MATERIAL_FORM_IMPORTS,MATERIAL_LAYOUT_IMPORTS,MatOption,MatSlideToggle],
+  imports: [
+    COMMON_IMPORTS,
+    MATERIAL_FORM_IMPORTS,
+    MATERIAL_LAYOUT_IMPORTS,
+    MatOption,
+    MatSlideToggle,
+  ],
   templateUrl: './feature-availability.html',
   styleUrl: './feature-availability.scss',
 })
 export class FeatureAvailability implements OnInit {
-
   availability = {
     featureKey: '',
     appliesToType: 'USER',
     appliesToId: '',
-    enabled: false
+    enabled: false,
   };
 
   users: User[] = [];
   groups: Group[] = [];
-  features:FeatureDto [] = [];
+  features: FeatureDto[] = [];
+  page = 0;
+  pageSize = 10;
 
-  constructor(private featureService: FeatureService,private  notify : NotificationService) {}
+  constructor(private featureService: FeatureService, private notify: NotificationService) {}
 
   ngOnInit() {
-    this.featureService.getFeatures().subscribe(features => this.features = features);
-    this.featureService.getUsers().subscribe(users => this.users = users);
-    this.featureService.getGroups().subscribe(groups => this.groups = groups);
+    this.featureService.getAllFeatures().subscribe((features) => (this.features = features));
+    this.featureService.getUsers().subscribe((users) => (this.users = users));
+    this.featureService.getGroups().subscribe((groups) => (this.groups = groups));
   }
 
   saveAvailability() {
@@ -42,9 +49,8 @@ export class FeatureAvailability implements OnInit {
       .setAvailability(this.availability.featureKey, {
         appliesToType: this.availability.appliesToType,
         appliesToId: this.availability.appliesToId,
-        enabled: this.availability.enabled
+        enabled: this.availability.enabled,
       })
       .subscribe(() => this.notify.success('Feature availability updated successfully!'));
   }
-
 }

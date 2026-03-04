@@ -8,8 +8,10 @@ import com.featureflag.feature_flag_service.service.FeatureAvailabilityService;
 import com.featureflag.feature_flag_service.service.FeatureService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,8 +35,9 @@ public class FeatureController {
     }
 
     @GetMapping("/getAll")
-    public List<Features> getAllFeatures(){
-        return featureService.getAllFeatures();
+    public Page<Features> getAllFeaturesByPageSize(@RequestParam(defaultValue = "0") int page,
+                                         @RequestParam(defaultValue = "10") int size){
+        return featureService.getAllFeaturesByPageSize(page,size);
     }
 
     @PostMapping("/{featureKey}/availability")
@@ -69,5 +72,23 @@ public class FeatureController {
                 new GroupDto("g2", "Beta"),
                 new GroupDto("g3", "Free")
         );
+    }
+
+    @PostMapping("update/{featureKey}")
+    public Features updateFeature(@PathVariable String featureKey,@RequestBody UpdateFeatureDTO updateFeatureDTO) throws Exception {
+        return featureService.updateFeature(featureKey,updateFeatureDTO);
+    }
+
+    @DeleteMapping("/delete/{featureKey}")
+    public Map<String,String> deleteFeature(@PathVariable String featureKey){
+        Map<String,String> response = new HashMap<>();
+        featureService.deleteFeature(featureKey);
+        response.put("message","Feature Deleted..");
+        return response;
+    }
+
+    @GetMapping("/getAllFeatures")
+    public List<Features> getAllFeatures(){
+        return featureService.getAllFeatures();
     }
 }
