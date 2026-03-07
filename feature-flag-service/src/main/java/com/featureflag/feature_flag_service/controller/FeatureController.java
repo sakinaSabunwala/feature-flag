@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@CrossOrigin(origins = "http://localhost:4200") // <-- allow Angular app
+@CrossOrigin(origins = "*") // <-- allow Angular app
 @RestController
 @RequestMapping("/api/feature")
 public class FeatureController {
