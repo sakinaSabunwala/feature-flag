@@ -4,12 +4,13 @@ import { FeatureDto } from '../models/FeatureModel';
 import { Observable, shareReplay } from 'rxjs';
 import { User } from '../models/UserModel';
 import { Group } from '../models/GroupModel';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FeatureService {
-  private baseUrl = 'http://localhost:8080/api/feature/';
+  private baseUrl = `${environment.apiUrl}/api/feature/`;
   private users$?: Observable<User[]>;
   private groups$?: Observable<Group[]>;
 
